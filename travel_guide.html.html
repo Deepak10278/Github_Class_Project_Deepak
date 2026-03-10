@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Guide — Best Places to Visit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f3f4f6; --card:#fff; --muted:#475569; --accent:#2563eb; --accent-2:#60a5fa;
+      --glass:rgba(37,99,235,0.06); --radius:12px; --shadow:0 10px 30px rgba(2,6,23,0.06);
+      --text:#0f172a; --max-width:1100px; font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;
+      --mark-bg: #fff59d;
+    }
+    [data-theme="dark"]{
+      --bg:#081124; --card:#071021; --muted:#9aa6b2; --accent:#60a5fa; --accent-2:#7dd3fc; --glass: rgba(96,165,250,0.08); --text:#e6eef8;
+      background: linear-gradient(180deg,#071022,#041026);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#f3f4f6,#e5e7eb);color:var(--text);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+    body{background:var(--bg)}
+    .container{max-width:var(--max-width);margin:0 auto;padding:28px}
+    header{position:sticky;top:0;background:rgba(255,255,255,0.72);backdrop-filter:blur(6px);border-bottom:1px solid rgba(15,23,42,0.04);z-index:40}
+    [data-theme="dark"] header{background:rgba(6,10,18,0.6);border-bottom:1px solid rgba(255,255,255,0.03)}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+    .logo{font-weight:800;color:var(--accent)}
+    .nav-links{display:flex;gap:16px;align-items:center}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:10px 14px;border-radius:12px;color:#04111a;border:0;font-weight:700;cursor:pointer}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:center;padding:36px 0}
+    h1{font-size:clamp(26px,4vw,44px);margin:0;color:#0b3a8a}
+    .lead{color:var(--muted);margin-top:8px}
+    .search{display:flex;gap:8px;margin-top:18px}
+    .search input{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(15,23,42,0.06)}
+    .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);transition:transform .18s;border:1px solid rgba(15,23,42,0.04)}
+    [data-theme="dark"] .card{border-color:rgba(255,255,255,0.03)}
+    .card:hover{transform:translateY(-6px)}
+    .place-img{height:140px;border-radius:10px;overflow:hidden}
+    .place-img img{width:100%;height:100%;object-fit:cover}
+    .tag-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+    .pill{background:var(--glass);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted);border:none;cursor:pointer}
+    .pill.fav{display:flex;align-items:center;gap:6px}
+    .badge{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:6px 8px;border-radius:999px;font-size:12px}
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+    .modal.open{display:flex}
+    .modal-card{width:min(980px,98%);background:var(--card);border-radius:14px;padding:18px;border:1px solid rgba(15,23,42,0.04);box-shadow:0 30px 80px rgba(2,6,23,0.12)}
+    .modal-grid{display:grid;grid-template-columns:1fr 340px;gap:14px}
+    .gallery{display:flex;gap:8px;overflow:auto;padding:8px 0}
+    .gallery img{height:110px;border-radius:8px;object-fit:cover;cursor:pointer}
+    .large{width:100%;height:240px;border-radius:10px;overflow:hidden}
+    .large img{width:100%;height:100%;object-fit:cover}
+    .booking-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:980px){.hero{grid-template-columns:1fr}.nav-links{display:none}.modal-grid{grid-template-columns:1fr}}
+    @media (max-width:520px){.features{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.booking-row{grid-template-columns:1fr}}
+    .book-list{display:grid;gap:10px;margin-top:12px}
+    .book-item{background:linear-gradient(180deg,rgba(37,99,235,0.02),transparent);padding:12px;border-radius:10px;border:1px solid rgba(15,23,42,0.04);display:flex;justify-content:space-between;align-items:flex-start}
+    label{display:block;font-weight:600;margin-bottom:4px;font-size:13px}
+    input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)}
+    textarea{min-height:80px}
+    footer{padding:36px 0;text-align:center;color:var(--muted)}
+    mark{background:var(--mark-bg);padding:0 3px;border-radius:4px}
+    /* --- Details page styles --- */
+    #detailPage{display:none;padding:20px 0}
+    #detailContent{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);max-height:75vh;overflow:auto}
+    .detail-hero{display:flex;gap:16px;align-items:start}
+    .detail-hero img{width:48%;border-radius:10px;object-fit:cover}
+    .detail-controls{display:flex;gap:8px;margin-top:12px}
+    .small-btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);background:transparent;cursor:pointer}
+    /* favorites badge in header */
+    .header-actions{display:flex;gap:8px;align-items:center}
+    /* scroll to top */
+    #toTop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04111a;border:none;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(2,6,23,0.12);z-index:60}
+    .fav-star{font-size:14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="logo">Travel Guide</div>
+          <div style="font-size:13px;color:var(--muted)">Best Places to Visit</div>
+        </div>
+
+        <div class="nav-links">
+          <a href="#" id="homeLink">Home</a>
+          <a href="#destinations">Destinations</a>
+          <a href="#bookings" id="navBookings">My Bookings</a>
+          <div class="header-actions">
+            <button id="favFilter" class="pill" title="Show favourites">Favourites</button>
+            <button id="themeToggle" class="pill" title="Toggle theme">Dark</button>
+            <a href="#contact" class="btn">Contact</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="mainApp">
+    <section class="hero">
+      <div>
+        <h1>Best Places to Visit — Curated travel picks</h1>
+        <p class="lead">Explore India's top destinations — mountains, beaches, historic cities and spiritual sites.</p>
+
+        <div class="search">
+          <input id="searchInput" placeholder="Search destinations (e.g. Goa, Kashmir)">
+          <button id="clearBtn" class="btn">Clear</button>
+        </div>
+
+        <div class="tag-row" style="margin-top:12px">
+          <button class="pill" data-region="all">All</button>
+          <button class="pill" data-region="north">North</button>
+          <button class="pill" data-region="south">South</button>
+          <button class="pill" data-region="west">West</button>
+          <button class="pill" data-region="islands">Islands</button>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2>Project</h2>
+        <p class="muted">Topic: Travel — Best places to visit<br/>Student: Your name<br/>Teacher: Your teacher</p>
+      </aside>
+    </section>
+
+    <section id="destinations">
+      <h2>Top Destinations</h2>
+      <div id="cards" class="features" aria-live="polite"></div>
+    </section>
+
+    <section id="bookings" style="margin-top:24px">
+      <h2>My Bookings (Demo)</h2>
+      <div class="card">
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button id="exportCSV" class="btn">Export CSV</button>
+          <button id="printAll" class="pill">Print All Tickets</button>
+          <button id="clearAll" class="pill">Clear Bookings</button>
+        </div>
+        <div id="bookList" class="book-list"></div>
+      </div>
+    </section>
+
+    <section id="contact" style="margin-top:24px">
+      <h2>Contact / Notes</h2>
+      <div class="card">
+        <form id="contactForm">
+          <label>Your name</label><input id="contactName" required>
+          <label>Message</label><textarea id="contactMessage" required></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="submit" class="btn">Send</button></div>
+          <p id="status" style="margin-top:10px;color:var(--muted)"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Details page (separate view within same file) -->
+  <main class="container" id="detailPage" aria-hidden="true">
+    <div id="detailContent" tabindex="0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div><h2 id="detailTitle">Place</h2><div id="detailBadge"></div></div>
+        <div>
+          <button id="backToList" class="small-btn">← Back</button>
+          <button id="scrollUp" class="small-btn">Scroll up</button>
+          <button id="scrollDown" class="small-btn">Scroll down</button>
+        </div>
+      </div>
+
+      <div class="detail-hero" id="detailHero">
+        <img id="detailMainImg" src="" alt="">
+        <div style="flex:1">
+          <p id="detailDesc" class="muted">Description</p>
+          <div id="detailHighlights" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <h4 style="margin-top:14px">Gallery</h4>
+      <div id="detailGallery" class="gallery"></div>
+
+      <h4 style="margin-top:14px">Maps</h4>
+      <div id="detailMaps"></div>
+
+      <h4 style="margin-top:14px">Book this trip</h4>
+      <div id="detailBooking"></div>
+    </div>
+  </main>
+
+  <footer><div class="container"><small style="color:var(--muted)">Made with ❤️ — Travel Guide (demo)</small></div></footer>
+
+  <!-- Modal (kept for quick booking) -->
+  <div id="modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div><strong id="modalTitle">Place</strong><span id="modalBadge" style="margin-left:8px"></span></div>
+        <button id="closeModalBtn" class="pill">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div>
+          <div class="large" id="largeImg"><img src="" alt=""></div>
+          <div id="gallery" class="gallery" aria-label="Gallery"></div>
+          <div id="maps" style="margin-top:10px"></div>
+        </div>
+
+        <aside>
+          <h4 style="color:var(--muted)">Highlights</h4>
+          <ul id="modalHighlights" style="padding-left:16px;margin-top:8px;color:var(--muted)"></ul>
+
+          <h4 style="margin-top:12px">Book this trip</h4>
+          <form id="bookingForm">
+            <input id="bkPlaceId" type="hidden">
+            <label>Full name</label><input id="bkName" required>
+            <label>Email</label><input id="bkEmail" type="email" required>
+
+            <div class="booking-row" style="margin-top:8px">
+              <div><label>Phone</label><input id="bkPhone" required></div>
+              <div><label>Package</label>
+                <select id="bkPackage">
+                  <option value="standard" data-mult="1">Standard</option>
+                  <option value="premium" data-mult="1.4">Premium (+40%)</option>
+                  <option value="deluxe" data-mult="1.8">Deluxe (+80%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="booking-row" style="margin-top:8px">
+              <div><label>Check-in</label><input id="bkFrom" type="date" required></div>
+              <div><label>Check-out</label><input id="bkTo" type="date" required></div>
+            </div>
+
+            <label style="margin-top:8px">Travellers</label><input id="bkTravellers" type="number" min="1" value="1" required>
+            <label style="margin-top:8px">Rooms</label><input id="bkRooms" type="number" min="1" value="1" required>
+            <label style="margin-top:8px">Special requests</label><textarea id="bkNotes"></textarea>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+              <div style="color:var(--muted)">Estimated price: <strong id="estimate">—</strong></div>
+              <div><button type="button" id="cancelBookingBtn" class="pill">Cancel</button><button type="submit" class="btn">Confirm Booking</button></div>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <button id="toTop" title="Scroll to top">↑</button>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // ---------- Data: full list ----------
+      const places = [
+        { id:'kashmir', title:'Kashmir — Paradise on Earth', region:'north', img:'https://www.ekashmirtourism.com/wp-content/uploads/2022/08/Pahalgam-during-winter-season.jpg', topPick:'Dal Lake', price:3000, highlights:['Srinagar (Dal Lake, Shikara ride)','Gulmarg (snow, skiing)','Pahalgam (valleys, trekking)'], subplaces: [{name:'Dal Lake',img:'https://media.istockphoto.com/id/1323846766/photo/a-beautiful-view-of-dal-lake-in-winter-srinagar-kashmir-india.jpg?s=612x612&w=0&k=20&c=Dp3peie2t-jdLEmqe4W-DD09GACu2Cr-JjHHeB6rpBc='},{name:'Gulmarg',img:'https://media.istockphoto.com/id/166339710/photo/gulmarg-gondola.jpg?s=612x612&w=0&k=20&c=iS2CxMwt9hRPFrtg2qhj13kWQPTxT2VZxbW6DPjT5ig='},{name:'Pahalgam',img:'https://www.vibrantfootsteps.com/wp-content/uploads/2023/06/20230602_072849-PS-scaled.jpg'}]},
+        { id:'ladakh', title:'Ladakh — Adventure & Landscapes', region:'north', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSHBxQsdAOo1zMFpgB-b8VSg8upvDAA0w-gw&s', topPick:'Pangong Lake', price:3800, highlights:['Pangong Lake','Nubra Valley','Magnetic Hill','Buddhist monasteries'], subplaces:[{name:'Pangong Lake',img:'https://t3.ftcdn.net/jpg/08/19/15/58/360_F_819155837_UbNqqJH9jvPUb2ESwi6dzxPQF4y0k460.jpg'},{name:'Nubra Valley',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkdiTLyNriiVEsi9-Jy-pXEZBa8EMusYOzuw&s'},{name:'Magnetic Hill',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIODEXCQohiD6XeslGr7JeIculkxI2GX4GNQ&s'}] },
+        { id:'delhi', title:'Delhi — Historic Capital', region:'north', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2zbZIKC9yeNmvCYvO3ycKHTPecany6bHflQ&s', topPick:'Red Fort', price:1800, highlights:['Red Fort','India Gate','Qutub Minar','Lotus Temple','Chandni Chowk'], subplaces:[{name:'Red Fort',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzvbMj34cXPTA9TIF5vCsOWSoHiqTo1lHZGQ&s'},{name:'India Gate',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUR-EEF5FtAPYrjYEyfMcmYqclyYvgi-WVTw&s'},{name:'Qutub Minar',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNygywxQHK8_BxUDRaEmNAhKsj4pbNRT9SyQ&s'}] },
+        { id:'agra', title:'Agra — Wonder of the World', region:'north', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSq48gMb7dVNqUR7yE0DKxY-nF3y9O-XplU4w&s', topPick:'Taj Mahal', price:2200, highlights:['Taj Mahal','Agra Fort','Mehtab Bagh'], subplaces:[{name:'Taj Mahal',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSq48gMb7dVNqUR7yE0DKxY-nF3y9O-XplU4w&s'},{name:'Agra Fort',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcik09eKmtvCVarixin_m-BMffwuQrdB7Kbw&s'},{name:'Mehtab Bagh',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHTRzYgy9Qbs4yWh-768MrA8L4c9GYtIJ27Q&s'}] },
+        { id:'jaipur', title:'Jaipur — The Pink City', region:'west', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv4m8wtzCPgyXoRCalGxMByEBFx16euIBeNg&s', topPick:'Amer Fort', price:2000, highlights:['Amer Fort','City Palace','Hawa Mahal','Jantar Mantar'], subplaces:[{name:'Amer Fort',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlthYgpeai7vpUgPXohLTsgpR5rGBqpEasIg&s'},{name:'Hawa Mahal',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuf2fsP8FqDQXKvP5cz2xsdGENep5dYiRjMw&s'},{name:'Jantar Mantar',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMSTf0wsmk1HR0wJvQcZebYMPISyPqcU3S7w&s'}] },
+        { id:'goa', title:'Goa — Beaches & Nightlife', region:'west', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5EU3o8TI1tZKRUvkYJmDa8WWBU8bJmX8RrQ&s', topPick:'Baga Beach', price:2500, highlights:['Baga Beach','Calangute','Fort Aguada','Dudhsagar Waterfalls'], subplaces:[{name:'Baga Beach',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsrC9Llv7bp2m5aYnMVdOIb7L9u74W8Tcpjw&s'},{name:'Calangute',img:'https://i.ytimg.com/vi/G62-bASJjVE/maxresdefault.jpg'},{name:'Fort Aguada',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI8fAPkL3Rrwggg7NTMOqoiecrZetej_zQug&s'}] },
+        { id:'kerala', title:"Kerala — God's Own Country", region:'south', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT61QElFRXEV0OILNqNnsknZmQajkvZELRIiA&s', topPick:'Munnar', price:2400, highlights:['Munnar (tea gardens)','Alleppey (houseboats)','Kochi','Kovalam'], subplaces:[{name:'Munnar',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcMbapzqPVYku17OTMIKAY5RLivUpf0rF0EA&s'},{name:'Alleppey',img:'https://i0.wp.com/www.tusktravel.com/blog/wp-content/uploads/2024/08/Best-Time-To-Visit-Alleppey.jpg?fit=1024%2C684&ssl=1'},{name:'Kochi',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrsGQLvCtK4nDlZboJ7Gs_XTdViuLHLA0v_Q&s'}] },
+        { id:'mumbai', title:'Mumbai — City of Dreams', region:'west', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8MGGpX26yUuyEzcKV326fgz-Ws8Wkz54L_w&s', topPick:'Marine Drive', price:2000, highlights:['Marine Drive','Gateway of India','Elephanta Caves','Juhu Beach'], subplaces:[{name:'Marine Drive',img:'https://static.wixstatic.com/media/8d199a_e70c36eeb2cd4d498c10f0261f71bb51~mv2.png/v1/fill/w_528,h_706,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/8d199a_e70c36eeb2cd4d498c10f0261f71bb51~mv2.png'},{name:'Gateway of India',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE6cW5PXTJ1F6g7btAflsnFUestWM3fnoR0g&s'},{name:'Elephanta Caves',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_3kPlaZKSjkuKmEQkSRz7RumzNT50VAncTw&s'}] },
+        { id:'varanasi', title:'Varanasi — Spiritual Capital', region:'north', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMoMNGBk8TDo9DCkkFsRKAHeH_Wva-WmNEew&s', topPick:'Ganga Aarti', price:2100, highlights:['Ganga Aarti','Kashi Vishwanath Temple','Boat ride on the Ganges'], subplaces:[{name:'Ganga Aarti',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1srbA-yr-cuQPgr75ZW1yZrb7MYmYnoFFNw&s'},{name:'Kashi Vishwanath Temple',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWV4wOwMth20tCb3b6P6PM4L-VPqJV4WZvvg&s'},{name:'Ganges boat ride',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5B1wiAkwhwrei09LAAn-2d6hxWbE7bmYTJw&s'}] },
+        { id:'ooty', title:'Ooty — Hill Station', region:'south', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2IZ53fWZzj4Y91rvS92jVfy0vs98O4zEo0g&s', topPick:'Botanical Garden', price:2300, highlights:['Botanical Garden','Ooty Lake','Doddabetta Peak'], subplaces:[{name:'Botanical Garden',img:'https://i.ytimg.com/vi/gJs7uM73hmw/sddefault.jpg'},{name:'Ooty Lake',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkNCbbwYmdO6P5AxYP2f7Xcd5vVAY3Zj3AgQ&s'},{name:'Doddabetta Peak',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ52INdxJitXHb1ONbtc6dnNOiTrO8KmDcuXg&s'}] },
+        { id:'andaman', title:'Andaman & Nicobar Islands', region:'islands', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM34PAYjxV_dM2l5m7j6NL6o8kwOJmtHVM0w&s', topPick:'Radhanagar Beach', price:4500, highlights:['Radhanagar Beach','Scuba diving','Cellular Jail'], subplaces:[{name:'Radhanagar Beach',img:'https://seashellhotels.net/wp-content/uploads/2024/07/Radhanagar-Beach.png'},{name:'Scuba diving',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWuk2F9wFGNMKkABpyBrRnVZtlueYV8swSmQ&s'},{name:'Cellular Jail',img:'https://media.assettype.com/nationalherald%2F2020-08%2Fdbcc7f7f-e8cf-49f6-a932-a648c12376fd%2Fcellular_jail.jpg?rect=0%2C0%2C1200%2C675&auto=format%2Ccompress&fmt=webp&w=1200'}] },
+        { id:'rishikesh', title:'Rishikesh & Haridwar', region:'north', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOQq22qyvQV3yOEo2divldEXf4jVxnGr3wHw&s', topPick:'River rafting in Rishikesh', price:1900, highlights:['Ganga Aarti','River rafting','Yoga & meditation'], subplaces:[{name:'Ganga Aarti',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUxTlOw7Pgwsc_f6vtF5TW7D40nNf-_XHOQQ&s'},{name:'River rafting',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyFkqbFOikZvaiwZUmMuiL7oGjJVfgdpzCMw&s'},{name:'Yoga & meditation',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRy3yKSk0tjKPMXWGW-41AMPBu1REWQZ5641w&s'}] }
+      ];
+
+      // ---------- Elements ----------
+      const cardsEl = document.getElementById('cards'), bookListEl = document.getElementById('bookList');
+      const searchInput = document.getElementById('searchInput'), clearBtn = document.getElementById('clearBtn');
+      const modal = document.getElementById('modal'), largeImg = document.getElementById('largeImg'), gallery = document.getElementById('gallery'), mapsEl = document.getElementById('maps'), highlightsEl = document.getElementById('modalHighlights');
+      const bookingForm = document.getElementById('bookingForm'), estimateEl = document.getElementById('estimate');
+
+      // detail page elems
+      const detailPage = document.getElementById('detailPage'), detailContent = document.getElementById('detailContent');
+      const detailTitle = document.getElementById('detailTitle'), detailBadge = document.getElementById('detailBadge');
+      const detailMainImg = document.getElementById('detailMainImg'), detailGallery = document.getElementById('detailGallery');
+      const detailMaps = document.getElementById('detailMaps'), detailHighlights = document.getElementById('detailHighlights');
+      const detailDesc = document.getElementById('detailDesc'), detailBooking = document.getElementById('detailBooking');
+      const backToList = document.getElementById('backToList'), scrollUp = document.getElementById('scrollUp'), scrollDown = document.getElementById('scrollDown');
+      const favFilterBtn = document.getElementById('favFilter'), themeToggle = document.getElementById('themeToggle'), toTopBtn = document.getElementById('toTop');
+
+      // ---------- Utilities ----------
+      function getFavorites(){ try{ return JSON.parse(localStorage.getItem('fav_places')||'[]'); }catch(e){ return []; } }
+      function saveFavorites(list){ localStorage.setItem('fav_places', JSON.stringify(list)); }
+      function isFavorite(id){ return getFavorites().includes(id); }
+      function toggleFavorite(id){
+        const fav = getFavorites();
+        if(fav.includes(id)){ const idx=fav.indexOf(id); fav.splice(idx,1); }
+        else fav.push(id);
+        saveFavorites(fav);
+        renderPlaces(currentPlacesView);
+      }
+
+      // highlight helper: returns string with <mark> around matches
+      function highlightMatch(q, text){
+        if(!q) return escapeHtml(text);
+        q = q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); // escape
+        try{
+          const re = new RegExp('(' + q + ')','ig');
+          return escapeHtml(text).replace(re, '<mark>$1</mark>');
+        }catch(e){
+          return escapeHtml(text);
+        }
+      }
+      function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+      // ---------- Rendering ----------
+      let currentPlacesView = places.slice(); // used when filtering
+      function createCard(place){
+        const q = (searchInput.value||'').trim();
+        const titleText = place.title.split(' — ')[0];
+        const descText = place.title.split(' — ')[1] || '';
+        const fav = isFavorite(place.id);
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div class="place-img"><img loading="lazy" src="${place.img}" alt="${escapeHtml(place.title)}"></div>
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <h4 style="margin:10px 0 0">${highlightMatch(q, titleText)}</h4>
+            <div class="badge">Top: ${escapeHtml(place.topPick)}</div>
+          </div>
+          <p class="muted" style="margin:6px 0 0">${highlightMatch(q, descText)}</p>
+          <div class="tag-row">
+            <button class="pill details-btn" data-id="${place.id}">Details</button>
+            <button class="pill book-btn" data-id="${place.id}">Book</button>
+            <button class="pill fav fav-btn ${fav? 'active':''}" data-id="${place.id}" title="${fav? 'Remove favourite':'Add to favourites'}">
+              <span class="fav-star">${fav? '★':'☆'}</span> Fav
+            </button>
+            <div class="pill">${place.region}</div>
+          </div>
+        `;
+        return div;
+      }
+      function renderPlaces(list){
+        currentPlacesView = list.slice();
+        cardsEl.innerHTML = '';
+        if(list.length === 0){
+          cardsEl.innerHTML = '<div style="color:var(--muted)">No results found.</div>';
+          return;
+        }
+        list.forEach(p => cardsEl.appendChild(createCard(p)));
+      }
+
+      renderPlaces(places);
+
+      // ---------- Events: delegation ----------
+      cardsEl.addEventListener('click', (e) => {
+        const details = e.target.closest('.details-btn');
+        const book = e.target.closest('.book-btn');
+        const favBtn = e.target.closest('.fav-btn');
+        if(details){
+          const id = details.dataset.id;
+          location.hash = 'details-' + id;
+        }
+        if(book){
+          openModal(book.dataset.id);
+          setTimeout(()=>document.getElementById('bkName')?.focus(),150);
+        }
+        if(favBtn){
+          toggleFavorite(favBtn.dataset.id);
+        }
+      });
+
+      // ---------- Router ----------
+      window.addEventListener('hashchange', handleRoute);
+      function handleRoute(){
+        const h = location.hash.replace('#','');
+        if(h.startsWith('details-')){
+          const id = h.split('details-')[1];
+          showDetail(id);
+        } else {
+          showMain();
+        }
+      }
+
+      // ---------- Show detail ----------
+      function showDetail(id){
+        const p = places.find(x=>x.id===id); if(!p){ showMain(); return; }
+        const q = (searchInput.value||'').trim();
+        detailTitle.innerHTML = highlightMatch(q, p.title.split(' — ')[0]);
+        detailBadge.innerHTML = `<span class="badge">Top Pick: ${escapeHtml(p.topPick)}</span>`;
+        detailMainImg.src = p.img; detailMainImg.alt = p.title;
+        detailDesc.innerHTML = highlightMatch(q, p.title.split(' — ')[1] || '');
+        detailHighlights.innerHTML = '<ul class="muted" style="padding-left:16px"></ul>';
+        p.highlights.forEach(h => { const ul = detailHighlights.querySelector('ul'); const li = document.createElement('li'); li.innerHTML = highlightMatch(q, h); ul.appendChild(li); });
+        // gallery
+        detailGallery.innerHTML = '';
+        const mainThumb = document.createElement('img'); mainThumb.src = p.img; mainThumb.alt = p.title; mainThumb.addEventListener('click', ()=>detailMainImg.src = p.img); detailGallery.appendChild(mainThumb);
+        p.subplaces.forEach(sp => { const im = document.createElement('img'); im.src = sp.img; im.alt = sp.name; im.addEventListener('click', ()=>detailMainImg.src = sp.img); detailGallery.appendChild(im); });
+        // maps
+        detailMaps.innerHTML = '';
+        p.subplaces.forEach(sp => {
+          const qmap = encodeURIComponent(sp.name + ' ' + p.title.split(' — ')[0]);
+          const wrap = document.createElement('div'); wrap.style.marginBottom = '10px';
+          wrap.innerHTML = `<small style="color:var(--muted)">${escapeHtml(sp.name)}</small>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <iframe loading="lazy" src="https://www.google.com/maps?q=${qmap}&output=embed" style="width:100%;height:160px;border-radius:8px;border:0"></iframe>
+            </div>`;
+          detailMaps.appendChild(wrap);
+        });
+        // booking block
+        detailBooking.innerHTML = `
+          <form id="detailBookingForm">
+            <input type="hidden" id="d_bkPlaceId" value="${p.id}">
+            <label>Full name</label><input id="d_bkName" required>
+            <label style="margin-top:8px">Email</label><input id="d_bkEmail" type="email" required>
+            <div class="booking-row" style="margin-top:8px">
+              <div><label>Phone</label><input id="d_bkPhone" required></div>
+              <div><label>Package</label>
+                <select id="d_bkPackage">
+                  <option value="standard" data-mult="1">Standard</option>
+                  <option value="premium" data-mult="1.4">Premium (+40%)</option>
+                  <option value="deluxe" data-mult="1.8">Deluxe (+80%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="booking-row" style="margin-top:8px">
+              <div><label>Check-in</label><input id="d_bkFrom" type="date" required></div>
+              <div><label>Check-out</label><input id="d_bkTo" type="date" required></div>
+            </div>
+            <label style="margin-top:8px">Travellers</label><input id="d_bkTravellers" type="number" min="1" value="1" required>
+            <label style="margin-top:8px">Rooms</label><input id="d_bkRooms" type="number" min="1" value="1" required>
+            <label style="margin-top:8px">Special requests</label><textarea id="d_bkNotes"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+              <div style="color:var(--muted)">Estimated price: <strong id="d_estimate">—</strong></div>
+              <div><button type="button" id="d_cancel" class="pill">Cancel</button><button type="submit" class="btn">Confirm Booking</button></div>
+            </div>
+          </form>
+        `;
+        // attach booking handlers
+        const detailBookingForm = document.getElementById('detailBookingForm');
+        const d_estimate = document.getElementById('d_estimate');
+        function dCalculate(){ const from = document.getElementById('d_bkFrom').value, to = document.getElementById('d_bkTo').value; const travellers = Number(document.getElementById('d_bkTravellers').value||1); const rooms = Number(document.getElementById('d_bkRooms').value||1); const pkgSelect = document.getElementById('d_bkPackage'); const pkgMult = Number(pkgSelect.options[pkgSelect.selectedIndex].dataset.mult||1); if(!from||!to) return '—'; const d1=new Date(from), d2=new Date(to), diff=d2-d1; if(isNaN(diff)||diff<0) return '—'; const days = Math.max(1, Math.ceil(diff/(1000*60*60*24))); const total = Math.round((p.price||2500)*travellers*days*pkgMult + rooms*800*days); return `₹ ${total.toLocaleString()} (${days} day(s))`; }
+        ['d_bkFrom','d_bkTo','d_bkTravellers','d_bkPackage','d_bkRooms'].forEach(id => { const el = document.getElementById(id); if(el) el.oninput = ()=> d_estimate.textContent = dCalculate(); });
+        detailBookingForm.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const id = 'b_' + Date.now();
+          const booking = {
+            id, placeId: p.id, placeTitle: p.title.split(' — ')[0],
+            name: document.getElementById('d_bkName').value,
+            email: document.getElementById('d_bkEmail').value,
+            phone: document.getElementById('d_bkPhone').value,
+            package: document.getElementById('d_bkPackage').value,
+            from: document.getElementById('d_bkFrom').value,
+            to: document.getElementById('d_bkTo').value,
+            travellers: document.getElementById('d_bkTravellers').value,
+            rooms: document.getElementById('d_bkRooms').value,
+            notes: document.getElementById('d_bkNotes').value,
+            estimate: d_estimate.textContent,
+            created: new Date().toISOString()
+          };
+          const list = loadBookings(); list.push(booking); saveBookings(list); renderBookings();
+          alert('Booking confirmed (demo).');
+          location.hash = '';
+        });
+        document.getElementById('d_cancel').addEventListener('click', ()=> location.hash = '');
+        // show detail page
+        document.getElementById('mainApp').style.display = 'none';
+        detailPage.style.display = 'block';
+        detailPage.setAttribute('aria-hidden','false');
+        detailContent.focus();
+        document.title = p.title.split(' — ')[0] + ' — Travel Guide';
+        detailContent.scrollTop = 0;
+      }
+
+      function showMain(){
+        detailPage.style.display = 'none'; detailPage.setAttribute('aria-hidden','true');
+        document.getElementById('mainApp').style.display = 'block';
+        document.title = 'Travel Guide — Best Places to Visit';
+      }
+
+      // ---------- Modal quick booking ----------
+      function openModal(id){
+        const p = places.find(x=>x.id===id); if(!p) return;
+        document.getElementById('modalTitle').textContent = p.title.split(' — ')[0];
+        document.getElementById('modalBadge').innerHTML = `<span class="badge">Top Pick: ${escapeHtml(p.topPick)}</span>`;
+        largeImg.innerHTML = `<img src="${p.img}" alt="${escapeHtml(p.title)}">`;
+        gallery.innerHTML = '';
+        const mainThumb = document.createElement('img'); mainThumb.src = p.img; mainThumb.alt = p.title; mainThumb.tabIndex = 0; mainThumb.addEventListener('click', ()=> showLarge(p.img)); gallery.appendChild(mainThumb);
+        p.subplaces.forEach(sp=>{ const el=document.createElement('img'); el.src=sp.img; el.alt=sp.name; el.addEventListener('click', ()=> showLarge(sp.img)); gallery.appendChild(el); });
+        mapsEl.innerHTML = '';
+        p.subplaces.forEach(sp=>{ const q = encodeURIComponent(sp.name + ' ' + p.title.split(' — ')[0]); const wrap = document.createElement('div'); wrap.style.marginBottom='10px'; wrap.innerHTML = `<small style="color:var(--muted)">${escapeHtml(sp.name)}</small><iframe loading="lazy" src="https://www.google.com/maps?q=${q}&output=embed" style="width:100%;height:160px;border-radius:8px;border:0;margin-top:6px"></iframe>`; mapsEl.appendChild(wrap); });
+        highlightsEl.innerHTML=''; p.highlights.forEach(h=>{ const li=document.createElement('li'); li.innerHTML = highlightMatch((searchInput.value||''), h); highlightsEl.appendChild(li); });
+        document.getElementById('bkPlaceId').value = p.id; document.getElementById('bkTravellers').value = 1; document.getElementById('bkRooms').value = 1; estimateEl.textContent = '—';
+        modal.dataset.placeId = p.id; attachEstimateListeners(); modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+      }
+      function showLarge(src){ largeImg.innerHTML = `<img src="${src}" alt="photo">`; }
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelBookingBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click',(e)=>{ if(e.target===modal) closeModal(); });
+      function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); largeImg.innerHTML=''; gallery.innerHTML=''; mapsEl.innerHTML=''; highlightsEl.innerHTML=''; }
+
+      // ---------- Estimate helpers ----------
+      function calculateEstimate(){
+        const placeId = modal.dataset.placeId; const p = places.find(x=>x.id===placeId); const base = (p&&p.price)?p.price:2500;
+        const from = document.getElementById('bkFrom').value, to = document.getElementById('bkTo').value;
+        const travellers = Number(document.getElementById('bkTravellers').value||1), rooms = Number(document.getElementById('bkRooms').value||1);
+        const pkgSelect=document.getElementById('bkPackage'), pkgMult=Number(pkgSelect.options[pkgSelect.selectedIndex].dataset.mult||1);
+        if(!from||!to) return '—'; const d1=new Date(from), d2=new Date(to), diff=d2-d1; if(isNaN(diff)||diff<0) return '—';
+        const days=Math.max(1,Math.ceil(diff/(1000*60*60*24))); const baseCost = base*travellers*days*pkgMult; const roomCharge = rooms*800*days;
+        return `₹ ${Math.round(baseCost+roomCharge).toLocaleString()} (${days} day(s))`;
+      }
+      function attachEstimateListeners(){ ['bkFrom','bkTo','bkTravellers','bkPackage','bkRooms'].forEach(id=>{ const el=document.getElementById(id); if(el) el.oninput=()=>{ document.getElementById('estimate').textContent = calculateEstimate(); }; }); }
+
+      // ---------- Bookings storage & rendering ----------
+      function loadBookings(){ const raw=localStorage.getItem('travel_bookings'); try{return raw?JSON.parse(raw):[];}catch(e){console.error(e);return[];} }
+      function saveBookings(list){ localStorage.setItem('travel_bookings',JSON.stringify(list)); }
+      function renderBookings(){ const list=loadBookings(); bookListEl.innerHTML=''; if(list.length===0){ bookListEl.innerHTML='<div style="color:var(--muted)">No bookings yet — book a trip from any destination card.</div>'; return; } list.forEach(b=>{ const el=document.createElement('div'); el.className='book-item'; el.innerHTML = `<div><strong>${escapeHtml(b.placeTitle)}</strong><div style="color:var(--muted)">${escapeHtml(b.from)} → ${escapeHtml(b.to)} • ${escapeHtml(b.travellers)} traveller(s) • ${escapeHtml(b.rooms)} room(s)</div><div style="color:var(--muted);margin-top:6px">${escapeHtml(b.name)} • ${escapeHtml(b.email)} • ${escapeHtml(b.phone)}</div></div><div class="book-actions"><button class="pill" data-action="print" data-id="${b.id}">Print</button><button class="pill" data-action="download" data-id="${b.id}">Download</button><button class="pill" data-action="cancel" data-id="${b.id}">Cancel</button></div>`; bookListEl.appendChild(el); }); }
+      renderBookings();
+
+      // booking form handlers
+      bookingForm.addEventListener('submit',(e)=>{
+        e.preventDefault();
+        const form = e.target;
+        const id = 'b_'+Date.now();
+        const placeId = form.bkPlaceId.value;
+        const place = places.find(p=>p.id===placeId) || {title:placeId};
+        const estimateText = calculateEstimate();
+        const booking = {
+          id, placeId,
+          placeTitle: place.title ? place.title.split(' — ')[0] : placeId,
+          name: form.bkName.value, email: form.bkEmail.value, phone: form.bkPhone.value,
+          package: form.bkPackage.value, from: form.bkFrom.value, to: form.bkTo.value,
+          travellers: form.bkTravellers.value, rooms: form.bkRooms.value,
+          notes: form.bkNotes.value, estimate: estimateText, created: new Date().toISOString()
+        };
+        const list = loadBookings(); list.push(booking); saveBookings(list); renderBookings();
+        closeModal(); alert('Booking confirmed! (demo)');
+      });
+
+      // booking list actions (print/download/cancel)
+      document.getElementById('bookList').addEventListener('click',(e)=>{
+        const btn=e.target.closest('button[data-action]'); if(!btn) return; const id=btn.dataset.id, action=btn.dataset.action;
+        if(action==='cancel'){ let list=loadBookings(); list=list.filter(b=>b.id!==id); saveBookings(list); renderBookings(); }
+        else if(action==='download'){ downloadTicket(id); } else if(action==='print'){ printTicket(id); }
+      });
+
+      // CSV / print all / clear
+      document.getElementById('exportCSV').addEventListener('click', ()=>{
+        const list = loadBookings(); if(list.length===0) return alert('No bookings to export');
+        const header = ['id','place','from','to','travellers','rooms','name','email','phone','package','estimate','notes','created'];
+        const rows = list.map(b=>[b.id,b.placeTitle,b.from,b.to,b.travellers,b.rooms,b.name,b.email,b.phone,b.package,`"${b.estimate}"`,`"${(b.notes||'').replace(/"/g,'""')}"`,b.created]);
+        const csv = [header.join(',')].concat(rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))).join('\n');
+        const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download = `travelguide_bookings_${Date.now()}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+      document.getElementById('printAll').addEventListener('click', ()=>{
+        const list = loadBookings(); if(list.length===0) return alert('No bookings to print');
+        let html = '<!doctype html><html><head><meta charset="utf-8"><title>All Tickets</title><style>body{font-family:Arial;padding:20px;color:#111}.card{border:1px solid #ddd;padding:12px;border-radius:8px;margin-bottom:10px}</style></head><body>';
+        list.forEach(b=>{ html += `<div class="card"><h3>${escapeHtml(b.placeTitle)}</h3><p>${escapeHtml(b.from)} → ${escapeHtml(b.to)} • ${escapeHtml(b.travellers)} traveller(s) • ${escapeHtml(b.rooms)} room(s)</p><p>Booked by: ${escapeHtml(b.name)} • ${escapeHtml(b.email)} • ${escapeHtml(b.phone)}</p><p>Package: ${escapeHtml(b.package)} • Estimate: ${escapeHtml(b.estimate)}</p><p style="font-size:12px;color:#666">Booking ID: ${escapeHtml(b.id)}</p></div>` });
+        html += '<script>window.print()<\\/script></body></html>'; const w=window.open('','_blank'); w.document.write(html); w.document.close();
+      });
+      document.getElementById('clearAll').addEventListener('click', ()=>{ if(!confirm('Clear all demo bookings?')) return; localStorage.removeItem('travel_bookings'); renderBookings(); });
+
+      function printTicket(id){ const list=loadBookings(); const b=list.find(x=>x.id===id); if(!b) return alert('Booking not found'); const html = `<!doctype html><html><head><meta charset="utf-8"><title>Ticket</title><style>body{font-family:Arial;padding:20px;color:#111} .card{border:1px solid #ddd;padding:18px;border-radius:8px}</style></head><body><div class="card"><h2>TravelGuide Ticket</h2><p><strong>${escapeHtml(b.placeTitle)}</strong></p><p>${escapeHtml(b.from)} → ${escapeHtml(b.to)} • ${escapeHtml(b.travellers)} traveller(s) • ${escapeHtml(b.rooms)} room(s)</p><p>Booked by: ${escapeHtml(b.name)} • ${escapeHtml(b.email)} • ${escapeHtml(b.phone)}</p><p>Package: ${escapeHtml(b.package)}</p><p>Estimate: ${escapeHtml(b.estimate)}</p><p style="margin-top:12px;color:#666;font-size:12px">Booking ID: ${escapeHtml(b.id)}</p></div><script>window.print()<\\/script></body></html>`; const w=window.open('','_blank'); w.document.write(html); w.document.close(); }
+      function downloadTicket(id){ const list=loadBookings(); const b = list.find(x=>x.id===id); if(!b) return alert('Booking not found'); const content = `TravelGuide Ticket\n\nPlace: ${b.placeTitle}\nFrom: ${b.from}\nTo: ${b.to}\nTravellers: ${b.travellers}\nRooms: ${b.rooms}\nName: ${b.name}\nEmail: ${b.email}\nPhone: ${b.phone}\nPackage: ${b.package}\nEstimate: ${b.estimate}\nBooking ID: ${b.id}`; const blob = new Blob([content],{type:'text/plain'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download = `${b.placeTitle}_ticket_${b.id}.txt`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+
+      // ---------- Contact ----------
+      document.getElementById('contactForm').addEventListener('submit',(e)=>{ e.preventDefault(); document.getElementById('status').textContent='Thanks — demo site does not send messages.'; e.target.reset(); });
+      document.getElementById('navBookings').addEventListener('click',(e)=>{ e.preventDefault(); document.getElementById('bookList').scrollIntoView({behavior:'smooth'}); });
+
+      // ---------- Search / Filter / Fav Filter ----------
+      searchInput.addEventListener('input', ()=>{ const q = searchInput.value.trim().toLowerCase(); const filtered = places.filter(p => (p.title.toLowerCase().includes(q) || p.highlights.join(' ').toLowerCase().includes(q) || (p.topPick && p.topPick.toLowerCase().includes(q)))); renderPlaces(filtered); });
+      clearBtn.addEventListener('click', ()=>{ searchInput.value=''; renderPlaces(places); });
+      document.querySelectorAll('.pill[data-region]').forEach(btn=>btn.addEventListener('click',()=>{ const r=btn.dataset.region; r==='all'?renderPlaces(places):renderPlaces(places.filter(p=>p.region===r)); }));
+      favFilterBtn.addEventListener('click', ()=>{
+        const fav = getFavorites();
+        if(fav.length === 0){ alert('No favourites yet — click the Fav button on any card to add.'); return; }
+        renderPlaces(places.filter(p => fav.includes(p.id)));
+      });
+
+      // ---------- Theme toggle ----------
+      function applyTheme(theme){
+        if(theme === 'dark'){ document.documentElement.setAttribute('data-theme','dark'); themeToggle.textContent = 'Light'; localStorage.setItem('tg_theme','dark'); }
+        else { document.documentElement.removeAttribute('data-theme'); themeToggle.textContent = 'Dark'; localStorage.setItem('tg_theme','light'); }
+      }
+      themeToggle.addEventListener('click', ()=>{
+        const current = localStorage.getItem('tg_theme') || 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+      // init theme
+      applyTheme(localStorage.getItem('tg_theme') || 'light');
+
+      // ---------- Scroll to top button ----------
+      window.addEventListener('scroll', ()=> {
+        if(window.scrollY > 220) toTopBtn.style.display = 'flex'; else toTopBtn.style.display = 'none';
+      });
+      toTopBtn.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+      // keyboard convenient shortcuts
+      document.addEventListener('keydown', (e) => {
+        if(e.key === 'f' && document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea'){
+          e.preventDefault(); searchInput.focus(); searchInput.select();
+        }
+        if(e.key === 'Escape' && location.hash.startsWith('#details-')) { location.hash = ''; }
+      });
+
+      // ---------- restore search & initial route ----------
+      const savedSearch = localStorage.getItem('travel_search'); if(savedSearch){ searchInput.value = savedSearch; searchInput.dispatchEvent(new Event('input')); }
+      window.addEventListener('beforeunload', ()=>{ localStorage.setItem('travel_search', searchInput.value || ''); });
+
+      // ---------- initial render and route ----------
+      renderBookings();
+      handleRoute();
+    });
+  </script>
+</body>
+</html>
